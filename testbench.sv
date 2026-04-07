@@ -13,6 +13,7 @@ reg pass;
 integer tests_failed;
 
 // Instantiate the unit under test
+halfadder uut(A, B, S, C);
 
 initial begin
     // Set up output to VCDD file
@@ -20,6 +21,10 @@ initial begin
     $dumpvars(0, testbench);
 
     // Initialize testbench variables
+    A = 1'b0;
+    B = 1'b0;
+    pass = 1'b1;
+    tests_failed = 1'b0;
 end
 
 // Write Test Stimulus
@@ -28,6 +33,9 @@ task test_00();
         A = 0;
         B = 0;
         #5;
+        if (!(S === 0 && C === 0)) begin
+            tests_failed = tests_failed + 1;
+        end
         pass &= S == 0 & C == 0;
     end
 endtask
@@ -35,18 +43,39 @@ endtask
 task test_01();
     begin
         // Put your test for A = 0, and B = 1
+        A = 0;
+        B = 1;
+        #5;
+        if (!(S === 1 && C === 0)) begin
+            tests_failed = tests_failed + 1;
+        end
+        pass &= S == 1 & C == 0;
     end
 endtask
 
 task test_10();
     begin
-        // Put your test for A = 0, and B = 1
+        // Put your test for A = 1, and B = 0
+        A = 1;
+        B = 0;
+        #5;
+        if (!(S === 1 && C === 0)) begin
+            tests_failed = tests_failed + 1;
+        end
+        pass &= S == 1 & C == 0;
     end
 endtask
 
 task test_11 ();
     begin
-        // Put your test for A = 0, and B = 1
+        // Put your test for A = 1, and B = 1
+        A = 1;
+        B = 1;
+        #5;
+        if (!(S === 0 && C === 1)) begin
+            tests_failed = tests_failed + 1;
+        end
+        pass &= S == 0 & C == 1;
     end
 endtask
 
@@ -61,7 +90,7 @@ initial begin
     if (pass) begin
         $display("Tests Passed!");
     end else begin
-        $display("Failed tests");
+        $display("Failed tests, %0d Tests failed.", tests_failed);
     end
 
 end
